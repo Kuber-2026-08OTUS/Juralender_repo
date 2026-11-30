@@ -67,6 +67,8 @@ spec:
         - name: workdir
           mountPath: /work-dir
       dnsPolicy: Default
+      nodeSelector:
+        homework: "true"
       volumes:
       - name: workdir
         emptyDir: {}
