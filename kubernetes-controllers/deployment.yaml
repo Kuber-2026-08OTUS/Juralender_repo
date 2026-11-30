@@ -5,6 +5,10 @@ metadata:
   namespace: homework
 spec:
   replicas: 3
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 1
   selector:
     matchLabels:
       app: init-deployment-demo
