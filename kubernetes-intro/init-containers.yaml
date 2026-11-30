@@ -11,6 +11,13 @@ spec:
     volumeMounts:
     - name: workdir
       mountPath: /usr/share/nginx/html
+    lifecycle:
+      preStop:
+        exec:
+          command:
+          - /bin/sh
+          - -c
+          - rm -f /usr/share/nginx/html/index.html
 
   initContainers:
   - name: install
