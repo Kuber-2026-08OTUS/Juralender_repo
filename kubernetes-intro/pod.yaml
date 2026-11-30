@@ -12,7 +12,6 @@ spec:
     volumeMounts:
     - name: workdir
       mountPath: /homework
-      subPath: init
     command:
     - /bin/sh
     - -c
@@ -44,7 +43,7 @@ spec:
     command:
     - /bin/sh
     - -c
-    - mkdir -p /work-dir/init && wget -O /work-dir/init/index.html https://sites.google.com/view/oyente-de-libros/home
+    - wget -O /work-dir/index.html https://sites.google.com/view/oyente-de-libros/home
     volumeMounts:
     - name: workdir
       mountPath: /work-dir
