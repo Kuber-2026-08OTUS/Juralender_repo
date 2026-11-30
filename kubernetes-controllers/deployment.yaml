@@ -18,6 +18,12 @@ spec:
         image: nginx
         ports:
         - containerPort: 8000
+        readinessProbe:
+          exec:
+            command:
+            - test
+            - -f
+            - /homework/index.html
         volumeMounts:
         - name: workdir
           mountPath: /homework
