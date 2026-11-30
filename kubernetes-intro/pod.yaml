@@ -2,37 +2,53 @@ apiVersion: v1
 kind: Pod
 metadata:
   name: init-demo
+  namespace: homework
 spec:
   containers:
   - name: nginx
     image: nginx
     ports:
-    - containerPort: 80
+    - containerPort: 8000
     volumeMounts:
     - name: workdir
-      mountPath: /usr/share/nginx/html
+      mountPath: /homework
+      subPath: init
+    command:
+    - /bin/sh
+    - -c
+    - |
+      cat >/etc/nginx/conf.d/default.conf <<'EOF'
+      server {
+          listen 8000;
+          server_name localhost;
+
+          location / {
+              root /homework;
+              index index.html index.htm;
+              try_files $uri $uri/ =404;
+          }
+      }
+      EOF
+      exec nginx -g 'daemon off;'
     lifecycle:
       preStop:
         exec:
           command:
           - /bin/sh
           - -c
-          - rm -f /usr/share/nginx/html/index.html
+          - rm -f /homework/index.html
 
   initContainers:
   - name: install
     image: busybox:1.28
     command:
-    - wget
-    - "-O"
-    - "/work-dir/index.html"
-    - https://sites.google.com/view/oyente-de-libros/home
+    - /bin/sh
+    - -c
+    - mkdir -p /work-dir/init && wget -O /work-dir/init/index.html https://sites.google.com/view/oyente-de-libros/home
     volumeMounts:
     - name: workdir
-      mountPath: "/work-dir"
+      mountPath: /work-dir
   dnsPolicy: Default
   volumes:
   - name: workdir
     emptyDir: {}
-
-
