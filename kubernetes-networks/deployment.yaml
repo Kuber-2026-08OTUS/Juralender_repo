@@ -23,11 +23,9 @@ spec:
         ports:
         - containerPort: 8000
         readinessProbe:
-          exec:
-            command:
-            - test
-            - -f
-            - /homework/index.html
+          httpGet:
+            path: /index.html
+            port: 8000
         volumeMounts:
         - name: workdir
           mountPath: /homework
