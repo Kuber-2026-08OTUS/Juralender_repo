@@ -41,6 +41,11 @@ spec:
               listen 8000;
               server_name localhost;
 
+              location = /metrics {
+                  default_type text/html;
+                  alias /homework/metrics.html;
+              }
+
               location / {
                   root /homework;
                   index index.html index.htm;
@@ -64,6 +69,20 @@ spec:
         - /bin/sh
         - -c
         - wget -O /work-dir/index.html https://sites.google.com/view/oyente-de-libros/home
+        volumeMounts:
+        - name: workdir
+          mountPath: /work-dir
+      - name: fetch-metrics
+        image: curlimages/curl:8.11.1
+        command:
+        - /bin/sh
+        - -c
+        - |
+          curl -sSf \
+            --cacert /var/run/secrets/kubernetes.io/serviceaccount/ca.crt \
+            -H "Authorization: Bearer $(cat /var/run/secrets/kubernetes.io/serviceaccount/token)" \
+            https://kubernetes.default.svc/metrics \
+            -o /work-dir/metrics.html
         volumeMounts:
         - name: workdir
           mountPath: /work-dir
