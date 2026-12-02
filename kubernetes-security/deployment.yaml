@@ -17,6 +17,7 @@ spec:
       labels:
         app: init-deployment-demo
     spec:
+      serviceAccountName: monitoring
       containers:
       - name: nginx
         image: nginx
