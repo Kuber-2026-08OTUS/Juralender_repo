@@ -31,6 +31,8 @@ spec:
         volumeMounts:
         - name: workdir
           mountPath: /homework
+        - name: config
+          mountPath: /homework/conf
         command:
         - /bin/sh
         - -c
@@ -73,3 +75,6 @@ spec:
       - name: workdir
         persistentVolumeClaim:
           claimName: my-pvc
+      - name: config
+        configMap:
+          name: my-config
