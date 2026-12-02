@@ -71,4 +71,5 @@ spec:
         homework: "true"
       volumes:
       - name: workdir
-        emptyDir: {}
+        persistentVolumeClaim:
+          claimName: my-pvc
