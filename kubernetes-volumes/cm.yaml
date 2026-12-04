@@ -1,0 +1,8 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: my-config
+data:
+  username: "wUp0PAOIpf"
+  password: "b3omv1xm0HbNNSks"
+  link: "http://6937f1b174110486.example.com:8000"
