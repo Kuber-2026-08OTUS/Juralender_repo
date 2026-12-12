@@ -1,0 +1,31 @@
+{{ .Chart.Name }} установлен как релиз "{{ .Release.Name }}" в пространстве имён "{{ .Release.Namespace }}".
+
+Приложение доступно по адресу:
+{{- if .Values.ingress.enabled }}
+{{- range $host := .Values.ingress.hosts }}
+{{- range .paths }}
+  http{{ if $.Values.ingress.tls }}s{{ end }}://{{ $host.host }}{{ .path }}
+{{- end }}
+{{- end }}
+
+  (убедитесь, что {{ (first .Values.ingress.hosts).host }} указывает на ваш ingress-контроллер, например добавьте
+   "$(minikube ip) {{ (first .Values.ingress.hosts).host }}" в /etc/hosts)
+{{- else if eq .Values.service.type "NodePort" }}
+  export NODE_PORT=$(kubectl get --namespace {{ .Release.Namespace }} -o jsonpath="{.spec.ports[0].nodePort}" services {{ include "homework-app.fullname" . }})
+  export NODE_IP=$(kubectl get nodes --namespace {{ .Release.Namespace }} -o jsonpath="{.items[0].status.addresses[0].address}")
+  echo http://$NODE_IP:$NODE_PORT
+{{- else if eq .Values.service.type "LoadBalancer" }}
+  (внешний IP может появиться через несколько минут:
+   kubectl get --namespace {{ .Release.Namespace }} svc -w {{ include "homework-app.fullname" . }})
+  export SERVICE_IP=$(kubectl get svc --namespace {{ .Release.Namespace }} {{ include "homework-app.fullname" . }} --template "{{"{{ range (index .status.loadBalancer.ingress 0) }}{{.}}{{ end }}"}}")
+  echo http://$SERVICE_IP:{{ .Values.service.port }}
+{{- else }}
+  kubectl --namespace {{ .Release.Namespace }} port-forward svc/{{ include "homework-app.fullname" . }} 8080:{{ .Values.service.port }}
+  затем откройте http://127.0.0.1:8080
+{{- end }}
+
+Внутри кластера: http://{{ include "homework-app.fullname" . }}.{{ .Release.Namespace }}.svc.cluster.local:{{ .Values.service.port }}
+{{- if .Values.redis.enabled }}
+
+Redis (зависимость): {{ include "homework-app.redis.host" . }}.{{ .Release.Namespace }}.svc.cluster.local:6379
+{{- end }}

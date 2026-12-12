@@ -1,0 +1,2 @@
+# Архивы зависимостей загружаются командой `helm dependency build` из Chart.lock
+charts/*.tgz
