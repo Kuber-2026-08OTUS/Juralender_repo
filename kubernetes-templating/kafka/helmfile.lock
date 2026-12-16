@@ -1,0 +1,10 @@
+version: v1.8.7
+dependencies:
+  - name: kafka
+    repository: oci://registry-1.docker.io/bitnamicharts
+    version: 25.3.5
+  - name: kafka
+    repository: oci://registry-1.docker.io/bitnamicharts
+    version: 32.4.3
+digest: sha256:00a44f047eff619d74c25749506a796639cb34b9c9fb119c1f846843dfe75c3c
+generated: "2026-12-08T05:18:39.723993-08:00"

@@ -1,0 +1,40 @@
+# Две установки Kafka из чарта Bitnami.
+#   helmfile sync                 # установить / обновить оба
+#   helmfile -l env=dev sync      # только один из них
+#
+# Примечание: с августа 2025 Bitnami больше не публикует версионированные образы в
+# docker.io/bitnami/*. Образы берутся из docker.io/bitnamilegacy/*,
+# для чего в новых чартах требуется global.security.allowInsecureImages=true.
+
+repositories:
+  - name: bitnami
+    url: registry-1.docker.io/bitnamicharts
+    oci: true
+
+helmDefaults:
+  wait: true
+  timeout: 900
+  createNamespace: true
+
+releases:
+  # prod: 5 брокеров, Kafka 3.5.2, SASL_PLAINTEXT для клиентов и inter-broker трафика
+  - name: kafka
+    namespace: prod
+    labels:
+      env: prod
+    chart: bitnami/kafka
+    # Последний релиз чарта ветки 3.5.x (поставляется с 3.5.1); образ закреплён на 3.5.2 в values.
+    version: 25.3.5
+    values:
+      - values/prod.yaml
+
+  # dev: 1 брокер, последняя Kafka, везде PLAINTEXT, без аутентификации/авторизации клиентов
+  - name: kafka
+    namespace: dev
+    labels:
+      env: dev
+    chart: bitnami/kafka
+    # Последний опубликованный чарт (Bitnami перестала выпускать новые версии в 2025 году)
+    version: 32.4.3
+    values:
+      - values/dev.yaml

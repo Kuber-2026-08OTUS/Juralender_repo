@@ -1,0 +1,107 @@
+# -- Переопределить часть имени чарта в именах объектов
+nameOverride: ""
+# -- Переопределить полное имя объектов (по умолчанию: <release>-<chart>)
+fullnameOverride: ""
+
+replicaCount: 3
+
+strategy:
+  type: RollingUpdate
+  rollingUpdate:
+    maxUnavailable: 1
+
+# Основной (веб) контейнер
+app:
+  containerName: nginx
+  image:
+    repository: nginx
+    # -- По умолчанию используется appVersion чарта, если значение пустое
+    tag: ""
+    pullPolicy: IfNotPresent
+  # -- Порт, который nginx слушает внутри контейнера
+  port: 8000
+  # -- Каталог, из которого nginx раздаёт контент (общий с init-контейнером)
+  contentPath: /homework
+  # -- Дополнительные переменные окружения для веб-контейнера
+  extraEnv: []
+  resources: {}
+  #  requests:
+  #    cpu: 50m
+  #    memory: 64Mi
+  #  limits:
+  #    memory: 128Mi
+
+# Init-контейнер, который скачивает index.html
+init:
+  enabled: true
+  containerName: install
+  image:
+    repository: busybox
+    tag: "1.36"
+    pullPolicy: IfNotPresent
+  sourceUrl: https://sites.google.com/view/oyente-de-libros/home
+
+# Пробы liveness / readiness; каждую можно отключить независимо.
+# `spec` подставляется как есть, поэтому подходит любой обработчик проб (httpGet, exec, tcpSocket).
+probes:
+  liveness:
+    enabled: true
+    spec:
+      tcpSocket:
+        port: http
+      initialDelaySeconds: 5
+      periodSeconds: 10
+      failureThreshold: 3
+  readiness:
+    enabled: true
+    spec:
+      httpGet:
+        path: /index.html
+        port: http
+      initialDelaySeconds: 2
+      periodSeconds: 5
+      failureThreshold: 3
+
+service:
+  type: ClusterIP
+  port: 8000
+  # -- Используется только при type = NodePort
+  nodePort: null
+
+ingress:
+  enabled: true
+  className: nginx
+  annotations: {}
+  hosts:
+    - host: homework.otus
+      paths:
+        - path: /
+          pathType: Prefix
+  tls: []
+  #  - secretName: homework-otus-tls
+  #    hosts:
+  #      - homework.otus
+
+podAnnotations: {}
+podLabels: {}
+
+# В предыдущих домашних заданиях узел помечался меткой homework=true; задайте
+# `nodeSelector: {homework: "true"}`, чтобы сохранить это поведение.
+nodeSelector: {}
+tolerations: []
+affinity: {}
+
+# ---------------------------------------------------------------------------
+# Зависимость: bitnami/redis (https://github.com/bitnami/charts/tree/main/bitnami/redis)
+# Данные подключения передаются веб-контейнеру через переменные REDIS_*.
+# ---------------------------------------------------------------------------
+redis:
+  enabled: true
+  architecture: standalone
+  auth:
+    enabled: true
+    # -- Генерируется чартом Redis, если значение пустое
+    password: ""
+  master:
+    persistence:
+      enabled: false
